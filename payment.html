@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mock UPI Payment</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 80px; }
+    button { padding: 12px 24px; font-size: 16px; cursor: pointer; }
+    #status { margin-top: 20px; font-size: 18px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Pay ₹500 to Merchant</h2>
+  <button id="payBtn" onclick="startPayment()">Pay ₹500</button>
+  <div id="status">Ready</div>
+
+  <script>
+    let txnId = "TXN_" + Date.now();
+    let paymentSent = false;
+
+    function startPayment() {
+      document.getElementById("payBtn").disabled = true;
+      checkAndProcess();
+    }
+
+    function checkAndProcess() {
+      const statusEl = document.getElementById("status");
+      if (!navigator.onLine) {
+        statusEl.innerText = "Network lost... Retrying in background";
+        setTimeout(checkAndProcess, 1500); // Har 1.5 sec mein retry
+      } else if (!paymentSent) {
+        paymentSent = true; // Idempotency guard: sirf 1 baar process hoga
+        statusEl.innerText = "Payment Success | " + txnId;
+      }
+    }
+  </script>
+</body>
+</html>
